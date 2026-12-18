@@ -36,3 +36,5 @@ AUDIO ENGINE BETA
 AUDIO ENGINE FIX 0.2.1: SoundFont load return value is no longer treated as a SoundFont ID; loading is awaited before MIDI note events.
 
 AUTO INSTALLER 0.3: Downloads the FreePats CC0 Fender guitar 7z release, extracts its SF2 in-browser with 7z-wasm, loads FluidSynth, and caches the SF2 in IndexedDB. Requires HTTPS and internet for first installation.
+
+SAME-ORIGIN AUDIO LOADER 0.4: fetches ./assets/guitar.sf2 from the GitHub Pages origin and caches the resulting binary in IndexedDB. The SF2 binary itself must be provided at that repository path; no remote redirect is used.
