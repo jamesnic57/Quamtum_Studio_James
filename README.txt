@@ -24,3 +24,11 @@ Upload the contents of this folder to a static HTTPS host (for example GitHub Pa
 
 ## Architecture direction
 Keep the composition model independent of instrument engines. Future instrument families can be added as separate voices: bass, synths, drums and vocals.
+
+
+AUDIO ENGINE BETA
+- Uses js-synthesizer (FluidSynth WebAssembly) via jsDelivr CDN.
+- Download the small FreePats Fender clean guitar SF2 archive from the link in the app.
+- Extract the .7z archive with an Android archive app (e.g. ZArchiver), then select the .sf2 file once in the app.
+- The app stores the selected SF2 binary in IndexedDB on the device and reloads it on subsequent visits.
+- This is an integration test build; verify Android browser compatibility before treating it as production-ready.

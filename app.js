@@ -30,3 +30,8 @@ $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());$('tempo').value=d.tempo||156;$('key').value=d.key||'C#';$('scale').value=d.scale||'Natural minor';$('meter').value=d.meter||'4/4';lead=d.tracks.lead.notes||[];rhythm=d.tracks.rhythm.notes||[];leadActive=!!d.tracks.lead.active;rhythmActive=!!d.tracks.rhythm.active;$('leadToggle').textContent=leadActive?'Lead ON':'Lead OFF';$('rhythmToggle').textContent=rhythmActive?'Rhythm ON':'Rhythm OFF';render();$('projectStatus').textContent='Project imported.'}catch(err){$('projectStatus').textContent='Import failed: invalid project file.'}};
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 renderPicker();render();
+
+Object.defineProperty(window,"leadActive",{get:()=>leadActive});
+Object.defineProperty(window,"rhythmActive",{get:()=>rhythmActive});
+Object.defineProperty(window,"lead",{get:()=>lead});
+Object.defineProperty(window,"rhythm",{get:()=>rhythm});

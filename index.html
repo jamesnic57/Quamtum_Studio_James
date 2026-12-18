@@ -74,13 +74,39 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:6px 0 18px}
  <div class="status" id="editStatus" style="margin-top:8px">Select a note or add a new one. Drag notes horizontally to move them.</div>
 </section>
 
+
+<section class="panel" id="audioPanel">
+ <h2>GUITAR AUDIO ENGINE · BETA</h2>
+ <div class="notice">First audio test: import the extracted FreePats SF2 instrument once. The app stores it on this device for later sessions. The compressed download is a 7z archive; extract it with an archive utility before selecting the .sf2 file.</div>
+ <div class="row" style="margin-top:10px">
+  <a href="https://github.com/freepats/electric-guitar-FSBS-clean/releases/download/2026-08-07/EGuitarFSBS-clean-bridge-small-SF2-20260807.7z" target="_blank" rel="noopener" style="color:#83ddeb">Download clean Fender guitar library (6.3 MiB archive)</a>
+ </div>
+ <div class="row" style="margin-top:10px">
+  <input id="sf2File" type="file" accept=".sf2,.sf3" style="max-width:100%">
+  <button id="loadSoundfont" class="primary">Install guitar sound</button>
+ </div>
+ <div class="row" style="margin-top:10px">
+  <button id="audioPlayLead" class="primary">▶ Play indie lead</button>
+  <button id="audioPlayAll">▶ Play both tracks</button>
+  <button id="audioStop">■ Stop</button>
+ </div>
+ <div class="grid2" style="margin-top:10px">
+  <div class="field"><label>Lead volume</label><input id="leadVolume" type="range" min="0" max="100" value="85"></div>
+  <div class="field"><label>Rhythm distortion</label><input id="rhythmDrive" type="range" min="0" max="100" value="65"></div>
+ </div>
+ <div class="status" id="audioStatus" style="margin-top:8px">Audio engine not initialized. Install the sound library to begin.</div>
+</section>
+
 <section class="panel">
  <h2>INSTRUMENT LIBRARY & AUDIO ENGINE</h2>
- <div class="notice">The editor and project system are functional in this foundation build. The real recorded-guitar instrument engine is not yet connected; this version intentionally does not substitute a fake synthesized guitar. The next build will bundle and validate the CC0 sample library and playback engine as one installation.</div>
+ <div class="notice">The sample-based FluidSynth engine is now being tested. Import the extracted CC0 Fender SoundFont once above; the app will cache it locally on this device.</div>
  <div class="row" style="margin-top:10px"><span class="pill">Clean / crystalline guitar</span><span class="pill">Distorted rhythm guitar</span><span class="pill">CC0 sample-library target</span></div>
  <div class="status" style="margin-top:8px">Sound-library reference: <a href="https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html" target="_blank" rel="noopener" style="color:#83ddeb">FreePats clean electric guitar</a> · <a href="https://freepats.zenvoid.org/ElectricGuitar/distorted-electric-guitar.html" target="_blank" rel="noopener" style="color:#83ddeb">FreePats distorted electric guitar</a>.</div>
 </section>
 <footer>QUANTUM GUITAR STUDIO · Modular architecture prepared for future bass, synths, drums and vocals.</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/js-synthesizer@1.13.0/externals/libfluidsynth-2.4.6.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/js-synthesizer@1.13.0/dist/js-synthesizer.min.js"></script>
+<script src="audio-engine.js"></script>
 <script src="app.js"></script>
 </body></html>
