@@ -32,3 +32,5 @@ AUDIO ENGINE BETA
 - Extract the .7z archive with an Android archive app (e.g. ZArchiver), then select the .sf2 file once in the app.
 - The app stores the selected SF2 binary in IndexedDB on the device and reloads it on subsequent visits.
 - This is an integration test build; verify Android browser compatibility before treating it as production-ready.
+
+AUDIO ENGINE FIX 0.2.1: SoundFont load return value is no longer treated as a SoundFont ID; loading is awaited before MIDI note events.
