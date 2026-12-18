@@ -76,15 +76,14 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:6px 0 18px}
 
 
 <section class="panel" id="audioPanel">
- <h2>GUITAR AUDIO ENGINE · BETA</h2>
- <div class="notice">First audio test: import the extracted FreePats SF2 instrument once. The app stores it on this device for later sessions. The compressed download is a 7z archive; extract it with an archive utility before selecting the .sf2 file.</div>
+ <h2>GUITAR AUDIO ENGINE · AUTO INSTALLER</h2>
+ <div class="notice">The studio can download the FreePats Fender guitar library, extract its SoundFont and save it on this device. No archive app or manual file selection required.</div>
  <div class="row" style="margin-top:10px">
-  <a href="https://github.com/freepats/electric-guitar-FSBS-clean/releases/download/2026-08-07/EGuitarFSBS-clean-bridge-small-SF2-20260807.7z" target="_blank" rel="noopener" style="color:#83ddeb">Download clean Fender guitar library (6.3 MiB archive)</a>
+  <button id="autoInstallSound" class="primary">⬇ Install guitar sounds automatically</button>
+  <button id="checkSoundInstall">Check library</button>
  </div>
- <div class="row" style="margin-top:10px">
-  <input id="sf2File" type="file" accept=".sf2,.sf3" style="max-width:100%">
-  <button id="loadSoundfont" class="primary">Install guitar sound</button>
- </div>
+ <div style="margin-top:10px;background:#0b1420;border:1px solid #304258;border-radius:8px;height:9px;overflow:hidden"><div id="soundProgress" style="height:100%;width:0%;background:#65d8e8;transition:width .2s"></div></div>
+ <div class="status" id="audioStatus" style="margin-top:8px">Guitar library not installed yet.</div>
  <div class="row" style="margin-top:10px">
   <button id="audioPlayLead" class="primary">▶ Play indie lead</button>
   <button id="audioPlayAll">▶ Play both tracks</button>
@@ -94,7 +93,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:6px 0 18px}
   <div class="field"><label>Lead volume</label><input id="leadVolume" type="range" min="0" max="100" value="85"></div>
   <div class="field"><label>Rhythm distortion</label><input id="rhythmDrive" type="range" min="0" max="100" value="65"></div>
  </div>
- <div class="status" id="audioStatus" style="margin-top:8px">Audio engine not initialized. Install the sound library to begin.</div>
 </section>
 
 <section class="panel">

@@ -34,3 +34,5 @@ AUDIO ENGINE BETA
 - This is an integration test build; verify Android browser compatibility before treating it as production-ready.
 
 AUDIO ENGINE FIX 0.2.1: SoundFont load return value is no longer treated as a SoundFont ID; loading is awaited before MIDI note events.
+
+AUTO INSTALLER 0.3: Downloads the FreePats CC0 Fender guitar 7z release, extracts its SF2 in-browser with 7z-wasm, loads FluidSynth, and caches the SF2 in IndexedDB. Requires HTTPS and internet for first installation.

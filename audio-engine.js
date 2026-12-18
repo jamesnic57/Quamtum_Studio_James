@@ -1,131 +1,89 @@
 (() => {
-  const $ = id => document.getElementById(id);
-  let context=null, leadSynth=null, rhythmSynth=null;
-  let leadNode=null, rhythmNode=null, leadGain=null, rhythmGain=null;
-  let timers=[], ready=false, soundfontLoaded=false, savedSoundfontBytes=null;
-
-  const status = s => { const e=$("audioStatus"); if(e)e.textContent=s; };
-  const clearTimers=()=>{timers.forEach(clearTimeout);timers=[];};
-
-  function openDB(){
-    return new Promise((resolve,reject)=>{
-      const req=indexedDB.open("qgs-audio-library",1);
-      req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("instruments"))req.result.createObjectStore("instruments");};
-      req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
-    });
+ const $=id=>document.getElementById(id);
+ const ARCHIVE_URL="https://github.com/freepats/electric-guitar-FSBS-clean/releases/download/2026-08-07/EGuitarFSBS-clean-bridge-small-SF2-20260807.7z";
+ let ctx=null,synth=null,node=null,ready=false,sfontReady=false,sf2Bytes=null,timers=[];
+ const status=t=>{if($("audioStatus"))$("audioStatus").textContent=t};
+ const progress=n=>{if($("soundProgress"))$("soundProgress").style.width=Math.max(0,Math.min(100,n))+"%"};
+ function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open("qgs-audio-library-v2",1);r.onupgradeneeded=()=>r.result.createObjectStore("packs");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+ async function dbPut(data){const db=await openDB();await new Promise((res,rej)=>{const tx=db.transaction("packs","readwrite");tx.objectStore("packs").put(data,"clean-sf2");tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close()}
+ async function dbGet(){const db=await openDB();const v=await new Promise((res,rej)=>{const tx=db.transaction("packs","readonly"),r=tx.objectStore("packs").get("clean-sf2");r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)});db.close();return v}
+ async function init(){
+  if(ready)return;
+  if(!window.JSSynth)throw Error("FluidSynth scripts did not load. Check internet and refresh.");
+  status("Starting FluidSynth WebAssembly…");
+  await window.JSSynth.waitForReady();
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("Web Audio is not supported by this browser.");
+  ctx=new AC();await ctx.resume();
+  synth=new window.JSSynth.Synthesizer();synth.init(ctx.sampleRate);
+  node=synth.createAudioNode(ctx,8192);node.connect(ctx.destination);ready=true;
+ }
+ async function loadSf2(buf){
+  await init();status("Installing guitar instrument into synthesizer…");
+  await synth.loadSFont(buf.slice(0));
+  sf2Bytes=buf;sfontReady=true;
+  try{await dbPut(buf);status("Guitar library installed and saved on this device. Press Play indie lead.");}
+  catch(e){status("Guitar loaded for this session, but local saving failed: "+e.message)}
+ }
+ async function downloadArchive(){
+  status("Downloading Fender guitar library…");progress(2);
+  const response=await fetch(ARCHIVE_URL,{cache:"no-store"});
+  if(!response.ok)throw Error("Library download failed (HTTP "+response.status+").");
+  const total=Number(response.headers.get("content-length"))||0;
+  let data;
+  if(response.body&&response.body.getReader){
+   const reader=response.body.getReader(),chunks=[];let got=0;
+   while(true){const x=await reader.read();if(x.done)break;chunks.push(x.value);got+=x.value.length;progress(total?Math.min(70,5+got/total*65):Math.min(65,5+got/100000));}
+   data=new Uint8Array(got);let off=0;for(const c of chunks){data.set(c,off);off+=c.length}
+  }else{data=new Uint8Array(await response.arrayBuffer());progress(70)}
+  if(data.length<100000)throw Error("The download is unexpectedly small; the server may have returned an error page.");
+  return data;
+ }
+ async function extractSf2(archive){
+  status("Preparing built-in 7-Zip extractor…");progress(73);
+  const mod=await import("https://esm.sh/7z-wasm@1.2.0");
+  const SevenZip=mod.default||mod;
+  const seven=await SevenZip();
+  const inName="/qgs-guitar.7z",outDir="/qgs-out";
+  try{seven.FS.mkdir(outDir)}catch(e){}
+  const stream=seven.FS.open(inName,"w+");
+  seven.FS.write(stream,archive,0,archive.length);seven.FS.close(stream);
+  status("Extracting guitar SoundFont inside the app…");progress(80);
+  const code=seven.callMain(["x",inName,"-o"+outDir,"-y"]);
+  if(code!==0)throw Error("7-Zip could not extract the downloaded library (code "+code+").");
+  function walk(path){
+   let entries=[];for(const name of seven.FS.readdir(path)){if(name==="."||name==="..")continue;const full=path+"/"+name;const st=seven.FS.stat(full);if(seven.FS.isDir(st.mode))entries=entries.concat(walk(full));else if(/\.sf2$/i.test(name))entries.push(full)}return entries;
   }
-  async function storeSoundfont(buf){
-    const db=await openDB();
-    await new Promise((resolve,reject)=>{
-      const tx=db.transaction("instruments","readwrite");
-      tx.objectStore("instruments").put(buf,"clean-guitar-sf2");
-      tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
-    });
-    db.close();
-  }
-  async function readSoundfont(){
-    const db=await openDB();
-    const value=await new Promise((resolve,reject)=>{
-      const tx=db.transaction("instruments","readonly");
-      const req=tx.objectStore("instruments").get("clean-guitar-sf2");
-      req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);
-    });
-    db.close();return value;
-  }
-  function makeGain(node,kind){
-    const gain=context.createGain();
-    const filter=context.createBiquadFilter();
-    filter.type="lowpass";filter.frequency.value=kind==="rhythm"?5200:10000;
-    node.connect(filter);
-    if(kind==="rhythm"){
-      const shaper=context.createWaveShaper(),curve=new Float32Array(2048);
-      const k=1+(+$("rhythmDrive")?.value||65)*0.18;
-      for(let i=0;i<curve.length;i++){const x=i*2/(curve.length-1)-1;curve[i]=Math.tanh(k*x)/Math.tanh(k);}
-      shaper.curve=curve;shaper.oversample="4x";
-      const cab=context.createBiquadFilter();cab.type="lowpass";cab.frequency.value=4700;
-      filter.connect(shaper);shaper.connect(cab);cab.connect(gain);
-    }else filter.connect(gain);
-    gain.connect(context.destination);return gain;
-  }
-  async function init(){
-    if(ready)return;
-    if(!window.JSSynth)throw new Error("FluidSynth script did not load. Check internet and reload the page.");
-    status("Starting FluidSynth WebAssembly…");
-    await window.JSSynth.waitForReady();
-    const AC=window.AudioContext||window.webkitAudioContext;
-    if(!AC)throw new Error("This browser does not support Web Audio.");
-    context=new AC();
-    await context.resume();
-    leadSynth=new window.JSSynth.Synthesizer();leadSynth.init(context.sampleRate);
-    rhythmSynth=new window.JSSynth.Synthesizer();rhythmSynth.init(context.sampleRate);
-    leadNode=leadSynth.createAudioNode(context,8192);
-    rhythmNode=rhythmSynth.createAudioNode(context,8192);
-    leadGain=makeGain(leadNode,"lead");rhythmGain=makeGain(rhythmNode,"rhythm");
-    ready=true;
-  }
-  async function installBuffer(buf){
-    if(!(buf instanceof ArrayBuffer)||buf.byteLength<1024)throw new Error("The selected file is empty or is not an SF2 SoundFont.");
-    await init();
-    status("Loading SoundFont into lead synthesizer…");
-    await leadSynth.loadSFont(buf.slice(0));
-    status("Loading SoundFont into rhythm synthesizer…");
-    await rhythmSynth.loadSFont(buf.slice(0));
-    soundfontLoaded=true;savedSoundfontBytes=buf;
-    try{await storeSoundfont(buf);status("Guitar SoundFont installed and saved on this device. Press Play indie lead.");}
-    catch(e){status("SoundFont loaded for this session, but device saving failed: "+e.message);}
-  }
-  async function loadFile(file){
-    if(!file)throw new Error("Choose the extracted .sf2 file first.");
-    if(!/\.sf[23]$/i.test(file.name))throw new Error("Please select the extracted .sf2 file, not the .7z archive.");
-    status("Reading "+file.name+"…");
-    await installBuffer(await file.arrayBuffer());
-  }
-  function play(which){
-    if(!soundfontLoaded)throw new Error("No guitar SoundFont is loaded. Use Install guitar sound first.");
-    clearTimers();
-    leadGain.gain.value=(+$("leadVolume")?.value||85)/100;
-    rhythmGain.gain.value=.85;
-    const bpm=Math.max(30,Math.min(300,+$("tempo").value||156)),ms=60000/bpm;
-    const events=[];
-    if(which!=="rhythm" && window.leadActive)window.lead.forEach(n=>events.push({s:leadSynth,n}));
-    if(which!=="lead" && window.rhythmActive)window.rhythm.forEach(n=>events.push({s:rhythmSynth,n}));
-    if(which==="all"&&!window.rhythmActive)status("Rhythm track is OFF. Turn it ON to hear both guitars.");
-    if(!events.length)throw new Error("No active notes found in the selected track.");
-    events.forEach(({s,n})=>{
-      const start=Math.max(0,n.t)*ms,end=Math.max(0,n.t+n.d)*ms;
-      timers.push(setTimeout(()=>{try{s.midiNoteOn(0,n.p,Math.max(1,Math.min(127,n.v||95)));}catch(e){status("MIDI note-on error: "+e.message);}},start));
-      timers.push(setTimeout(()=>{try{s.midiNoteOff(0,n.p);}catch(e){}},end));
-    });
-    timers.push(setTimeout(()=>status("Playback finished."),Math.max(...events.map(e=>(e.n.t+e.n.d)*ms))+250));
-    status("Playing sampled guitar…");
-  }
-  function stop(){
-    clearTimers();
-    [leadSynth,rhythmSynth].forEach(s=>{if(s)for(let p=0;p<=127;p++){try{s.midiNoteOff(0,p);}catch(e){}}});
-    status("Playback stopped.");
-  }
-  async function ensureLoaded(){
-    await init();
-    if(!soundfontLoaded){
-      const buf=savedSoundfontBytes||await readSoundfont();
-      if(!buf)throw new Error("No saved guitar library found. Select the extracted .sf2 file and install it first.");
-      await installBuffer(buf);
-    }
-  }
-  window.QGSAudio={
-    async loadFile(file){await loadFile(file);},
-    async restore(){
-      try{savedSoundfontBytes=await readSoundfont();if(savedSoundfontBytes)status("Saved guitar library found. Tap Play to load it.");}
-      catch(e){status("Device sound-library storage could not be opened: "+e.message);}
-    },
-    async playLead(){await ensureLoaded();play("lead");},
-    async playAll(){await ensureLoaded();play("all");},
-    stop
-  };
-  $("loadSoundfont")?.addEventListener("click",async()=>{try{await loadFile($("sf2File").files[0]);}catch(e){status("INSTALL ERROR: "+e.message);}});
-  $("audioPlayLead")?.addEventListener("click",async()=>{try{await ensureLoaded();play("lead");}catch(e){status("PLAY ERROR: "+e.message);}});
-  $("audioPlayAll")?.addEventListener("click",async()=>{try{await ensureLoaded();play("all");}catch(e){status("PLAY ERROR: "+e.message);}});
-  $("audioStop")?.addEventListener("click",stop);
-  window.addEventListener("beforeunload",stop);
-  window.QGSAudio.restore();
+  const found=walk(outDir);if(!found.length)throw Error("Archive extracted, but no .sf2 SoundFont was found.");
+  const bytes=seven.FS.readFile(found[0]);progress(92);return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+ }
+ async function install(){
+  $("autoInstallSound").disabled=true;
+  try{
+   const archive=await downloadArchive();
+   const sf2=await extractSf2(archive);
+   await loadSf2(sf2);progress(100);
+  }catch(e){status("INSTALL ERROR: "+(e?.message||String(e)));progress(0)}
+  finally{$("autoInstallSound").disabled=false}
+ }
+ async function ensure(){
+  await init();
+  if(!sfontReady){const saved=sf2Bytes||await dbGet();if(saved)await loadSf2(saved);else throw Error("Guitar library is not installed. Tap Install guitar sounds automatically.");}
+ }
+ function stop(){timers.forEach(clearTimeout);timers=[];if(synth){for(let n=0;n<128;n++)try{synth.midiNoteOff(0,n)}catch(e){}}status("Playback stopped.")}
+ function play(which){
+  stop();const bpm=Math.max(30,Math.min(300,+$("tempo").value||156)),ms=60000/bpm,events=[];
+  if(which!=="rhythm"&&window.leadActive)window.lead.forEach(n=>events.push(n));
+  if(which!=="lead"&&window.rhythmActive)window.rhythm.forEach(n=>events.push(n));
+  if(!events.length)throw Error("No notes in the selected active track.");
+  events.forEach(n=>{timers.push(setTimeout(()=>synth.midiNoteOn(0,n.p,Math.max(1,Math.min(127,n.v||95))),Math.max(0,n.t)*ms));timers.push(setTimeout(()=>synth.midiNoteOff(0,n.p),(Math.max(0,n.t+n.d))*ms))});
+  status("Playing sampled Fender guitar…");
+ }
+ $("autoInstallSound")?.addEventListener("click",install);
+ $("checkSoundInstall")?.addEventListener("click",async()=>{try{const b=await dbGet();status(b?"Guitar library is saved on this device. Press Play.":"No guitar library installed yet.")}catch(e){status("Storage check failed: "+e.message)}});
+ $("audioPlayLead")?.addEventListener("click",async()=>{try{await ensure();play("lead")}catch(e){status("PLAY ERROR: "+e.message)}});
+ $("audioPlayAll")?.addEventListener("click",async()=>{try{await ensure();play("all")}catch(e){status("PLAY ERROR: "+e.message)}});
+ $("audioStop")?.addEventListener("click",stop);
+ window.addEventListener("beforeunload",stop);
+ (async()=>{try{const b=await dbGet();if(b){sf2Bytes=b;status("Previously installed guitar library found. Press Play to load it.")}}catch(e){status("Ready to install guitar library.")}})();
+ window.QGSAudio={install,stop};
 })();
