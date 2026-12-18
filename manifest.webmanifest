@@ -1,0 +1,9 @@
+{
+  "name": "QUANTUM GUITAR STUDIO",
+  "short_name": "Quantum Guitar",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1019",
+  "theme_color": "#0b1019",
+  "description": "A modular electric-guitar composition studio."
+}

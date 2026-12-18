@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1019">
+<link rel="manifest" href="manifest.webmanifest">
+<title>QUANTUM GUITAR STUDIO</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1019;--panel:#151e2b;--panel2:#1b2939;--line:#304258;--txt:#eef4fc;--muted:#9aacc1;--cyan:#65d8e8;--orange:#ffb16f;--green:#8de0b0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#20344c 0,#0b1019 60%);color:var(--txt);font:14px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:18px;letter-spacing:1.5px;margin:0}.sub,.muted,.status{color:var(--muted);font-size:12px;line-height:1.5}
+main{max-width:1120px;margin:auto;padding:12px;display:grid;gap:12px}.panel{background:linear-gradient(145deg,#182333,#121a25);border:1px solid var(--line);border-radius:14px;padding:13px}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.between{justify-content:space-between}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+input,select,button{font:inherit;color:var(--txt);background:#202f42;border:1px solid #3a506b;border-radius:9px;padding:9px;min-width:0}
+button{cursor:pointer}button.primary{background:#155468;border-color:#287e94}button.selected{outline:2px solid var(--cyan)}
+input[type=range]{padding:0;accent-color:var(--cyan);width:100%}
+h2{font-size:14px;margin:0 0 11px}.pill{border:1px solid var(--line);border-radius:99px;padding:6px 10px;color:var(--muted);font-size:11px}
+.controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.field{min-width:0}.field input,.field select{width:100%}
+.trackhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.trackname{font-weight:700}.lead{color:var(--cyan)}.rhythm{color:var(--orange)}
+.timelineWrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#0c131d}
+.timeline{min-width:850px;padding:8px;position:relative}.ruler{height:23px;display:grid;grid-template-columns:repeat(16,1fr);font-size:10px;color:var(--muted)}
+.ruler span{border-left:1px solid #33445a;padding-left:3px}.lane{height:55px;position:relative;border-top:1px solid #29394d;background-image:linear-gradient(to right,#2b3b50 1px,transparent 1px);background-size:6.25% 100%}
+.note{position:absolute;top:8px;height:37px;min-width:18px;border-radius:6px;background:linear-gradient(90deg,#17677d,#43c2d2);border:1px solid #a2f1fa;color:#07151b;font-size:11px;font-weight:700;padding:9px 5px;white-space:nowrap;overflow:hidden;touch-action:none}
+.note.rh{background:linear-gradient(90deg,#98552c,#e9a15f);border-color:#ffd0a4;color:#261609}.note.sel{outline:2px solid white;z-index:3}
+.picker{display:flex;gap:5px;overflow-x:auto;padding:4px 0 10px}.pitch{min-width:52px;text-align:center;padding:10px 5px}.pitch small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.notice{padding:10px;border-left:3px solid var(--orange);background:#38281955;border-radius:7px;color:#f4c79e;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:6px 0 18px}
+@media(max-width:720px){main{padding:8px}.panel{padding:10px}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:13px}}
+</style>
+</head>
+<body>
+<header><div><h1>QUANTUM GUITAR STUDIO</h1><div class="sub">STANDALONE MUSIC WORKSPACE · FOUNDATION BUILD</div></div><span class="pill">GUITAR EDITION · 0.1.0</span></header>
+<main>
+<section class="panel">
+ <div class="row between">
+  <div class="row">
+   <div><label>Tempo · BPM</label><input id="tempo" type="number" min="30" max="300" value="156" style="width:82px"></div>
+   <div><label>Key</label><select id="key"></select></div>
+   <div><label>Scale</label><select id="scale"><option>Natural minor</option><option>Major</option><option>Minor pentatonic</option><option>Major pentatonic</option><option>Blues</option><option>Harmonic minor</option><option>Melodic minor</option><option>Dorian</option><option>Phrygian</option><option>Lydian</option><option>Mixolydian</option><option>Locrian</option></select></div>
+   <div><label>Meter</label><select id="meter"><option>4/4</option><option>3/4</option><option>6/8</option><option>7/8</option><option>5/4</option><option>Alternating 4/4 + 7/8</option></select></div>
+  </div>
+  <div class="row"><button id="save" class="primary">Save project</button><button id="export">Export JSON</button><button id="importBtn">Import</button><input id="importFile" type="file" accept=".json,application/json" hidden></div>
+ </div>
+ <div class="status" id="projectStatus" style="margin-top:9px">Initial project loaded: C# minor · 156 BPM. Change key, scale, tempo and meter freely.</div>
+</section>
+
+<section class="panel">
+ <div class="trackhead"><div><div class="trackname lead">01 · INDIE LEAD GUITAR</div><div class="sub">Bright crystalline · independent track</div></div><div class="row"><button id="leadToggle" class="selected">Lead ON</button><span class="pill">LEAD</span></div></div>
+ <div class="timelineWrap" style="margin-top:10px"><div class="timeline"><div class="ruler" id="rulerLead"></div><div class="lane" id="laneLead"></div></div></div>
+</section>
+
+<section class="panel">
+ <div class="trackhead"><div><div class="trackname rhythm">02 · HEAVY RHYTHM GUITAR</div><div class="sub">Raw vintage · independent track</div></div><div class="row"><button id="rhythmToggle">Rhythm OFF</button><span class="pill">RHYTHM</span></div></div>
+ <div class="timelineWrap" style="margin-top:10px"><div class="timeline"><div class="ruler" id="rulerRhythm"></div><div class="lane" id="laneRhythm"></div></div></div>
+</section>
+
+<section class="panel">
+ <h2>NOTE EDITOR · SCROLL TO CHOOSE PITCH</h2>
+ <div class="picker" id="picker"></div>
+ <div class="grid3">
+  <div class="field"><label>Track</label><select id="track"><option value="lead">Indie lead</option><option value="rhythm">Heavy rhythm</option></select></div>
+  <div class="field"><label>Pitch</label><input id="pitchName" readonly value="C#5"></div>
+  <div class="field"><label>Position (quarter beats)</label><input id="position" type="number" min="0" step=".125" value="0"></div>
+  <div class="field"><label>Duration (beats)</label><input id="duration" type="number" min=".125" step=".125" value="1.5"></div>
+  <div class="field"><label>Velocity</label><input id="velocity" type="range" min="1" max="127" value="92"><div class="status" id="velocityText">92</div></div>
+  <div class="field"><label>Articulation</label><select id="articulation"><option>Normal</option><option>Sustain</option><option>Palm mute</option><option>Bend</option><option>Slide</option><option>Vibrato</option></select></div>
+ </div>
+ <div class="row" style="margin-top:10px"><button id="add" class="primary">＋ Add note</button><button id="apply">Apply changes</button><button id="duplicate">Duplicate</button><button id="delete">Delete</button></div>
+ <div class="status" id="editStatus" style="margin-top:8px">Select a note or add a new one. Drag notes horizontally to move them.</div>
+</section>
+
+<section class="panel">
+ <h2>INSTRUMENT LIBRARY & AUDIO ENGINE</h2>
+ <div class="notice">The editor and project system are functional in this foundation build. The real recorded-guitar instrument engine is not yet connected; this version intentionally does not substitute a fake synthesized guitar. The next build will bundle and validate the CC0 sample library and playback engine as one installation.</div>
+ <div class="row" style="margin-top:10px"><span class="pill">Clean / crystalline guitar</span><span class="pill">Distorted rhythm guitar</span><span class="pill">CC0 sample-library target</span></div>
+ <div class="status" style="margin-top:8px">Sound-library reference: <a href="https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html" target="_blank" rel="noopener" style="color:#83ddeb">FreePats clean electric guitar</a> · <a href="https://freepats.zenvoid.org/ElectricGuitar/distorted-electric-guitar.html" target="_blank" rel="noopener" style="color:#83ddeb">FreePats distorted electric guitar</a>.</div>
+</section>
+<footer>QUANTUM GUITAR STUDIO · Modular architecture prepared for future bass, synths, drums and vocals.</footer>
+</main>
+<script src="app.js"></script>
+</body></html>

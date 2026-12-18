@@ -1,0 +1,1 @@
+Instrument sample target: FreePats FSBS Electric Guitar Clean and Distorted, CC0 1.0. These libraries are not bundled in this foundation build. See the links in the app and README.

@@ -1,0 +1,26 @@
+# QUANTUM GUITAR STUDIO — Foundation 0.1.0
+
+This is the first standalone Progressive Web App foundation.
+
+## Included
+- Mobile-first studio interface
+- Two independent guitar tracks
+- Existing C# minor / 156 BPM starter arrangement
+- Free tempo, key, scale and meter selection
+- Scrolling pitch picker
+- Add, edit, duplicate, delete and drag notes
+- Save to browser storage
+- Import/export JSON project files
+- PWA manifest and service worker
+
+## Important audio status
+This foundation does NOT yet include a real guitar audio renderer. It intentionally does not use oscillator beeps as a fake guitar. The next engineering milestone is bundling a tested sample-based instrument engine and CC0 electric-guitar library into the app, then verifying playback on Android.
+
+## Run locally
+For a quick interface preview, open `index.html` in a browser. PWA installation/offline caching requires HTTPS hosting or localhost.
+
+## Publish as an installable app
+Upload the contents of this folder to a static HTTPS host (for example GitHub Pages). Open the HTTPS URL in Chrome on Android and choose "Install app" / "Add to Home screen".
+
+## Architecture direction
+Keep the composition model independent of instrument engines. Future instrument families can be added as separate voices: bass, synths, drums and vocals.
