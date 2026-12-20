@@ -1,6 +1,6 @@
 (() => {
  const $=id=>document.getElementById(id);
- const SF2_URL="./assets/guitar.sf2";
+ const SF2_URL="./assets/Guitar.sf2";
  let ctx=null,synth=null,node=null,ready=false,sfontReady=false,timers=[];
  const status=t=>{if($("audioStatus"))$("audioStatus").textContent=t};
  const progress=n=>{if($("soundProgress"))$("soundProgress").style.width=n+"%"};
