@@ -1,9 +1,1 @@
-{
-  "name": "QUANTUM GUITAR STUDIO",
-  "short_name": "Quantum Guitar",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#0b1019",
-  "theme_color": "#0b1019",
-  "description": "A modular electric-guitar composition studio."
-}
+{"name":"QUANTUM GUITAR STUDIO","short_name":"QGS","start_url":"./","display":"standalone","background_color":"#10131b","theme_color":"#10131b","description":"Editable guitar composition workspace"}
